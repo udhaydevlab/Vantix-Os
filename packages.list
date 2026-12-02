@@ -51,6 +51,8 @@ libglib2.0-bin
 dconf-cli
 
 # Sound (laptop sound chips need the SOF firmware + ALSA UCM profiles)
+dbus-user-session
+rtkit
 pipewire-pulse
 pipewire-alsa
 pipewire-audio
