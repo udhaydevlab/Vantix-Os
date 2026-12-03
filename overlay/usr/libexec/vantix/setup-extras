@@ -8,11 +8,20 @@ getent group nopasswdlogin >/dev/null || addgroup --system nopasswdlogin
 for g in nopasswdlogin audio video plugdev bluetooth netdev; do
   getent group "$g" >/dev/null && adduser --quiet ghost "$g" || true
 done
-chmod 700 /home/ghost
-cp /usr/share/vantix/ghost.svg /home/ghost/.face 2>/dev/null || true
-command -v rsvg-convert >/dev/null && rsvg-convert -w 96 -h 96 /usr/share/vantix/ghost.svg -o /home/ghost/.face || true
-chown ghost:ghost /home/ghost/.face; chmod 644 /home/ghost/.face
-chmod 711 /home/ghost   # greeter (lightdm user) must be able to read .face
+# Fail-safe: the real /home/ghost on disk stays empty and read-only (owned by root).
+# Ghost can only work inside the RAM folder mounted over it at login, so if that
+# ever fails, nothing can be written to the disk.
+pkill -KILL -u ghost 2>/dev/null || true; sleep 0.5
+while mountpoint -q /home/ghost; do umount -l /home/ghost || break; done
+mkdir -p /home/ghost
+find /home/ghost -mindepth 1 -delete
+if command -v rsvg-convert >/dev/null; then
+  rsvg-convert -w 96 -h 96 /usr/share/vantix/ghost.svg -o /home/ghost/.face
+else
+  cp /usr/share/vantix/ghost.svg /home/ghost/.face
+fi
+chown root:root /home/ghost /home/ghost/.face
+chmod 755 /home/ghost; chmod 644 /home/ghost/.face
 # Keep other people's home folders private from Ghost
 for h in /home/*; do
   [ "$h" = /home/ghost ] || [ ! -d "$h" ] || chmod o-rwx "$h"
