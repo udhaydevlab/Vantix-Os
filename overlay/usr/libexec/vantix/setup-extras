@@ -1,0 +1,21 @@
+#!/bin/sh
+# Vantix: create the Ghost account and enable Carry-anywhere. Safe to run again.
+set -e
+if ! id ghost >/dev/null 2>&1; then
+  adduser --quiet --uid 1999 --disabled-password --gecos "Ghost (nothing is saved)" ghost
+fi
+getent group nopasswdlogin >/dev/null || addgroup --system nopasswdlogin
+for g in nopasswdlogin audio video plugdev bluetooth netdev; do
+  getent group "$g" >/dev/null && adduser --quiet ghost "$g" || true
+done
+chmod 700 /home/ghost
+cp /usr/share/vantix/ghost.svg /home/ghost/.face 2>/dev/null || true
+command -v rsvg-convert >/dev/null && rsvg-convert -w 96 -h 96 /usr/share/vantix/ghost.svg -o /home/ghost/.face || true
+chown ghost:ghost /home/ghost/.face; chmod 644 /home/ghost/.face
+chmod 711 /home/ghost   # greeter (lightdm user) must be able to read .face
+# Keep other people's home folders private from Ghost
+for h in /home/*; do
+  [ "$h" = /home/ghost ] || [ ! -d "$h" ] || chmod o-rwx "$h"
+done
+mkdir -p /var/lib/vantix/machines
+systemctl enable vantix-machine-check.service >/dev/null 2>&1 || true

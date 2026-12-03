@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Ghost session notice
+Exec=sh -c 'sleep 6; notify-send -i vantix-logo -t 12000 "Ghost session" "Nothing you do here is saved. Files, history, passwords and Wi-Fi networks are erased when you log out."'
+OnlyShowIn=XFCE;
+NoDisplay=true

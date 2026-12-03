@@ -1,0 +1,63 @@
+#!/bin/sh
+# Vantix Carry-anywhere: asks once when Vantix starts on a computer it hasn't seen,
+# and "vantix-carry --manage" lists / forgets trusted computers.
+. /etc/os-release
+OS=$NAME
+ENV=/run/vantix/machine.env
+TRUST=/usr/libexec/vantix/machine-trust
+D=/var/lib/vantix/machines
+if [ "$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null)" = "Vantix" ]; then
+  export ADW_DEBUG_COLOR_SCHEME=prefer-light; else export ADW_DEBUG_COLOR_SCHEME=prefer-dark; fi
+
+if [ "$1" = "--manage" ]; then
+  [ -f "$ENV" ] && . "$ENV"
+  set --
+  for f in "$D"/*; do
+    [ -f "$f" ] || continue
+    id=$(basename "$f"); NAME=; FIRST_SEEN=
+    eval "$(grep -E '^(NAME|FIRST_SEEN)=' "$f")"
+    here=""; [ "$id" = "$MACHINE_ID" ] && here="  (this computer)"
+    set -- "$@" FALSE "$id" "$NAME$here" "$FIRST_SEEN"
+  done
+  if [ $# -eq 0 ]; then
+    zenity --info --title="Trusted computers" --icon=vantix-logo --text="No computers are trusted yet."; exit 0
+  fi
+  SEL=$(zenity --list --checklist --title="Trusted computers" --width=560 --height=360 \
+        --text="$OS opens your full desktop on these computers.\nOn any other computer it asks first and offers a Ghost session.\n\nTick a computer to forget it:" \
+        --column="Forget" --column="ID" --column="Computer" --column="Trusted since" \
+        --hide-column=2 --print-column=2 --separator=" " --ok-label="Forget selected" --cancel-label="Close" "$@") || exit 0
+  [ -n "$SEL" ] && pkexec "$TRUST" forget $SEL && \
+    notify-send -i vantix-logo "Trusted computers" "Forgotten. $OS will ask again on those computers."
+  exit 0
+fi
+
+# Login check: only on installed systems, only for real users, once per boot
+[ -d /run/live/medium ] && exit 0
+[ "$USER" = ghost ] && exit 0
+[ -f "$ENV" ] || exit 0
+. "$ENV"
+[ "$MACHINE_STATE" = new ] || exit 0
+MARK="/tmp/.vantix-carry-$USER-$(cat /proc/sys/kernel/random/boot_id)"
+[ -e "$MARK" ] && exit 0
+touch "$MARK"
+i=0; while [ $i -lt 60 ] && ! pgrep -x xfce4-panel >/dev/null; do sleep 1; i=$((i+1)); done
+sleep 3
+
+WHERE="$OS is starting on a computer it hasn't seen before:"
+[ "$PORTABLE" = 1 ] && WHERE="You plugged your $OS drive into a new computer:"
+ANS=$(zenity --question --title="New computer" --icon=vantix-logo --width=480 \
+  --ok-label="Trust this computer" --cancel-label="Just this once" --extra-button="Switch to Ghost" \
+  --text="<span size='large' weight='bold'>$MACHINE_NAME</span>
+
+$WHERE
+
+<b>Trust this computer</b> if it's yours. $OS won't ask again here.
+<b>Just this once</b> uses your desktop now and asks again next time.
+<b>Switch to Ghost</b> logs you out so you can pick <b>Ghost</b> on the login screen. Nothing is saved, and this computer's drives stay hidden.")
+RC=$?
+if [ $RC -eq 0 ]; then
+  pkexec "$TRUST" trust && notify-send -i vantix-logo "Computer trusted" "$MACHINE_NAME is now trusted."
+elif [ "$ANS" = "Switch to Ghost" ]; then
+  xfce4-session-logout --logout --fast
+fi
+exit 0

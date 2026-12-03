@@ -1,0 +1,33 @@
+#!/bin/sh
+# Vantix Carry-anywhere: identify the computer we booted on (runs as root at boot).
+# Writes /run/vantix/machine.env with MACHINE_ID, MACHINE_NAME, MACHINE_STATE, PORTABLE.
+D=/var/lib/vantix/machines
+mkdir -p "$D" /run/vantix
+chmod 755 /var/lib/vantix "$D"
+r() { cat "/sys/class/dmi/id/$1" 2>/dev/null | tr -d '\n'; }
+VENDOR=$(r sys_vendor); PRODUCT=$(r product_name); VERSION=$(r product_version)
+case "$VENDOR" in LENOVO|Lenovo) [ -n "$VERSION" ] && PRODUCT="$VERSION" ;; esac
+SHOWV=$VENDOR; case "$PRODUCT" in "$VENDOR"*) SHOWV= ;; esac   # "HP" + "HP EliteBook 830 G7" -> once
+NAME=$(echo "$SHOWV $PRODUCT" | tr -cd 'A-Za-z0-9 ._()+-' | sed 's/  */ /g; s/^ //; s/ $//')
+[ -n "$NAME" ] || NAME="Unknown computer"
+ID=$(printf '%s|%s|%s|%s|%s' "$(r product_uuid)" "$(r board_serial)" "$(r product_serial)" "$VENDOR" "$PRODUCT" \
+     | sha256sum | cut -c1-16)
+
+# The very first computer Vantix runs on is trusted automatically
+# (only once: forgetting every computer later doesn't re-trust anything)
+if [ ! -e /var/lib/vantix/first-computer ] && [ ! -d /run/live/medium ]; then
+  printf 'NAME=%s\nFIRST_SEEN=%s\n' "'$NAME'" "$(date +%F)" > "$D/$ID"
+  echo "$ID" > /var/lib/vantix/first-computer
+fi
+if [ -f "$D/$ID" ]; then STATE=trusted; else STATE=new; fi
+
+# Is Vantix itself running from a USB/external drive?
+PORTABLE=0
+ROOTDEV=$(findmnt -no SOURCE / 2>/dev/null)
+DISK=$(lsblk -no PKNAME "$ROOTDEV" 2>/dev/null | head -1)
+[ -n "$DISK" ] && [ "$(lsblk -dno TRAN "/dev/$DISK" 2>/dev/null)" = usb ] && PORTABLE=1
+
+printf "MACHINE_ID=%s\nMACHINE_NAME='%s'\nMACHINE_STATE=%s\nPORTABLE=%s\n" \
+  "$ID" "$NAME" "$STATE" "$PORTABLE" > /run/vantix/machine.env
+chmod 644 /run/vantix/machine.env
+exit 0

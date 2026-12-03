@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs as root before every login. Only acts for the Ghost account and must
+# never fail: a non-zero exit here would block logins.
+[ "$USER" = "ghost" ] || exit 0
+(
+  H=/home/ghost
+  pkill -KILL -u ghost 2>/dev/null; sleep 0.3
+  while mountpoint -q "$H"; do umount -l "$H" || break; done
+  mount -t tmpfs -o size=40%,mode=0700,uid=ghost,gid=ghost,nosuid,nodev vantix-ghost "$H" || exit 0
+  cp -a /etc/skel/. "$H"/
+  cp -a /usr/share/vantix/ghost-skel/. "$H"/
+  chown -R ghost:ghost "$H"
+  # Remember existing Wi-Fi/network profiles so the ones Ghost adds can be erased
+  mkdir -p /run/vantix
+  nmcli -g UUID connection show 2>/dev/null | sort > /run/vantix/ghost-nm-before
+) >/dev/null 2>&1
+exit 0

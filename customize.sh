@@ -133,6 +133,9 @@ update-desktop-database -q /usr/share/applications 2>/dev/null || true
 # ---- Services: Bluetooth, printing, zram (compressed memory)
 systemctl enable bluetooth cups zramswap 2>/dev/null || true
 
+# ---- Ghost session (RAM-only account wiped at logout) + Carry-anywhere (new-computer check)
+/usr/libexec/vantix/setup-extras
+
 # ---- Flatpak / Flathub repository (for Software Center)
 if command -v flatpak >/dev/null; then
   flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true

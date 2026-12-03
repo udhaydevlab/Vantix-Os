@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Trusted Computers
+Comment=Computers where Vantix opens your desktop without asking
+Exec=vantix-carry --manage
+Icon=computer
+Categories=Settings;Security;
+Keywords=carry;portable;trust;ghost;usb;

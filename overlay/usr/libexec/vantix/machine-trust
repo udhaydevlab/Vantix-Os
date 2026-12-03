@@ -1,0 +1,17 @@
+#!/bin/sh
+# Vantix Carry-anywhere: trust or forget computers (run through pkexec, as root).
+D=/var/lib/vantix/machines
+mkdir -p "$D"
+case "$1" in
+  trust)
+    . /run/vantix/machine.env || exit 1
+    printf 'NAME=%s\nFIRST_SEEN=%s\n' "'$MACHINE_NAME'" "$(date +%F)" > "$D/$MACHINE_ID"
+    sed -i 's/^MACHINE_STATE=.*/MACHINE_STATE=trusted/' /run/vantix/machine.env ;;
+  forget)
+    shift
+    for id in "$@"; do
+      case "$id" in *[!0-9a-f]*|'') continue ;; esac
+      rm -f "$D/$id"
+    done ;;
+  *) echo "usage: machine-trust trust | forget ID..." >&2; exit 2 ;;
+esac

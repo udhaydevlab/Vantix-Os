@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs as root after every logout. Wipes everything the Ghost session did.
+[ "$USER" = "ghost" ] || exit 0
+(
+  loginctl terminate-user ghost
+  pkill -KILL -u ghost; sleep 0.5
+  while mountpoint -q /home/ghost; do umount -l /home/ghost || break; done
+  find /tmp /var/tmp /dev/shm -xdev -user ghost -delete
+  # Forget Wi-Fi/network profiles created during the Ghost session
+  if [ -f /run/vantix/ghost-nm-before ]; then
+    nmcli -g UUID connection show | sort | comm -13 /run/vantix/ghost-nm-before - |
+      while read -r u; do [ -n "$u" ] && nmcli connection delete uuid "$u"; done
+    rm -f /run/vantix/ghost-nm-before
+  fi
+  # Forget Bluetooth devices paired during the session is left to the owner (needs pairing anyway)
+) >/dev/null 2>&1
+exit 0

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Vantix new-computer check
+Exec=vantix-carry
+OnlyShowIn=XFCE;
+NoDisplay=true
