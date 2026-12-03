@@ -106,6 +106,8 @@ cp /usr/share/applications/thunar.desktop               $P/launcher-9/thunar.des
 cp /usr/share/applications/$BROWSER_DESKTOP             $P/launcher-10/browser.desktop
 cp /usr/share/applications/xfce4-terminal.desktop       $P/launcher-11/terminal.desktop
 cp /usr/share/applications/vantix-theme-toggle.desktop    $P/launcher-14/theme-toggle.desktop
+# Windows-style pinned apps: click focuses the open window instead of opening another
+/usr/libexec/vantix/smart-launchers $P
 
 # ---- Default apps
 mkdir -p /etc/xdg/xfce4

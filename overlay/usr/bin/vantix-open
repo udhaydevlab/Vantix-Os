@@ -1,0 +1,24 @@
+#!/bin/sh
+# Vantix taskbar launcher, Windows style:
+#   app not open        -> open it
+#   app open elsewhere  -> bring its window to the front
+#   app already in front-> minimize it (one window) or switch to its next window
+# usage: vantix-open MATCH COMMAND [ARGS...]   (MATCH = part of the window class)
+key=$(printf '%s' "$1" | tr 'A-Z' 'a-z'); shift
+command -v wmctrl >/dev/null 2>&1 || exec "$@"
+ids=$(wmctrl -lx 2>/dev/null | awk -v k="$key" 'index(tolower($3), k) {print $1}')
+[ -n "$ids" ] || exec "$@"
+act=$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | awk '{print $NF}')
+a=$(printf '%d' "$act" 2>/dev/null || echo 0)
+n=$(echo "$ids" | wc -l)
+first=""; next=""; found=0
+for id in $ids; do
+  [ -n "$first" ] || first=$id
+  if [ $found = 1 ]; then next=$id; break; fi
+  [ "$(printf '%d' "$id")" = "$a" ] && found=1
+done
+if [ $found = 1 ] && [ "$n" -eq 1 ]; then
+  wmctrl -i -r "$first" -b add,hidden   # click again = minimize, like Windows
+  exit 0
+fi
+wmctrl -i -a "${next:-$first}"

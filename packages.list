@@ -47,6 +47,7 @@ gvfs-backends
 udisks2
 zenity
 xcape
+wmctrl
 light-locker
 libglib2.0-bin
 dconf-cli

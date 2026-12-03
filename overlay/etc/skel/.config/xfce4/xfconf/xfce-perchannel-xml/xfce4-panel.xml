@@ -79,7 +79,7 @@
       <property name="flat-buttons" type="bool" value="true"/>
       <property name="show-handle" type="bool" value="false"/>
       <property name="show-labels" type="bool" value="true"/>
-      <property name="grouping" type="uint" value="0"/>
+      <property name="grouping" type="uint" value="1"/>
       <property name="middle-click" type="uint" value="1"/>
     </property>
     <property name="plugin-3" type="string" value="separator">

@@ -1,0 +1,24 @@
+#!/bin/sh
+# Make taskbar launchers in a panel config folder Windows-style (see vantix-open),
+# and give each one a "New Window" entry in its right-click menu. Safe to run again.
+# usage: smart-launchers ~/.config/xfce4/panel
+for f in "$1"/launcher-*/*.desktop; do
+  [ -f "$f" ] || continue
+  grep -q '^Exec=vantix-open ' "$f" && continue
+  case "$(basename "$f")" in theme-toggle*|*toggle*) continue ;; esac
+  exe=$(awk -F= '/^\[/{s=$0} s=="[Desktop Entry]" && /^Exec=/{sub(/^Exec=/,""); print; exit}' "$f")
+  [ -n "$exe" ] || continue
+  key=$(basename "${exe%% *}")
+  plain=$(printf '%s' "$exe" | sed 's/ *%[fFuU]//g')
+  own=1; grep -q '^\[Desktop Action new-window\]' "$f" && own=0   # Firefox has its own
+  awk -v key="$key" -v exe="$exe" -v plain="$plain" -v own="$own" '
+    /^\[/ { if (own && s=="[Desktop Entry]" && !acts) print "Actions=vantix-new-window;"; s=$0 }
+    s=="[Desktop Entry]" && /^Exec=/    { print "Exec=vantix-open " key " " exe; next }
+    own && s=="[Desktop Entry]" && /^Actions=/ { acts=1; a=$0; sub(/^Actions=/,"",a); print "Actions=vantix-new-window;" a; next }
+    { print }
+    END {
+      if (!own) exit
+      if (s=="[Desktop Entry]" && !acts) print "Actions=vantix-new-window;"
+      print ""; print "[Desktop Action vantix-new-window]"; print "Name=New window"; print "Exec=" plain
+    }' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+done
