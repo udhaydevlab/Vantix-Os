@@ -8,6 +8,34 @@
   while mountpoint -q "$H"; do umount -l "$H" || break; done
   mount -t tmpfs -o size=40%,mode=0700,uid=ghost,gid=ghost,nosuid,nodev vantix-ghost "$H" || exit 0
   cp -a /etc/skel/. "$H"/
+  # Same look and feel as the owner's desktop: copy SETTINGS only (keyboard, touchpad,
+  # display, theme, panel, shortcuts, wallpaper) from the computer's admin account.
+  # Never copies files, browser data, passwords or history.
+  OWNER=""
+  for u in $(getent group sudo | cut -d: -f4 | tr , ' '); do
+    [ "$u" = ghost ] && continue
+    [ "$(id -u "$u" 2>/dev/null || echo 0)" -ge 1000 ] && { OWNER=$u; break; }
+  done
+  OH=$(getent passwd "$OWNER" | cut -d: -f6)
+  if [ -n "$OWNER" ] && [ -d "$OH" ]; then
+    for p in .config/xfce4 .config/gtk-3.0/settings.ini .config/gtk-4.0/settings.ini \
+             .config/redshift.conf .config/mimeapps.list .config/user-dirs.dirs .config/dconf/user; do
+      [ -e "$OH/$p" ] || continue
+      mkdir -p "$H/$(dirname "$p")"
+      rm -rf "$H/$p"
+      cp -a "$OH/$p" "$H/$(dirname "$p")/"
+    done
+    # Wallpaper pictures that live in the owner's home: copy just those pictures
+    X="$H/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+    if [ -f "$X" ]; then
+      mkdir -p "$H/.local/share/backgrounds"
+      grep -o "value=\"$OH/[^\"]*\"" "$X" | sed 's/^value="//; s/"$//' | sort -u | while read -r img; do
+        [ -f "$img" ] || continue
+        cp "$img" "$H/.local/share/backgrounds/" &&
+          sed -i "s|\"$img\"|\"$H/.local/share/backgrounds/$(basename "$img")\"|g" "$X"
+      done
+    fi
+  fi
   cp -a /usr/share/vantix/ghost-skel/. "$H"/
   chown -R ghost:ghost "$H"
   # Remember existing Wi-Fi/network profiles so the ones Ghost adds can be erased
