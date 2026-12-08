@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantix OS: the Linux that feels like home</title>
+<meta name="description" content="Vantix is a lightweight Linux with the Windows habits you already have: Start menu on the Win key, snap windows, .exe support, Ghost sessions and a desktop you can carry on a USB drive.">
+<meta property="og:title" content="Vantix OS">
+<meta property="og:description" content="Lightweight Linux underneath, the Windows habits you already have on top.">
+<meta property="og:image" content="desktop.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 128'%3E%3Crect x='2' y='2' width='136' height='124' rx='24' fill='%230e131a'/%3E%3Cpolyline points='24,46 42,64 24,82' fill='none' stroke='%23e6edf3' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='54,41 71,86 88,41' fill='none' stroke='%231ec8d8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='96' y='80' width='24' height='7' rx='2' fill='%231ec8d8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#1ec8d8;--bg:#07090d;--panel:#0b0f15;--card:#0e131a;--line:#1b2430;--line2:#2b3747;--text:#e6edf3;--muted:#b4c0cd;--dim:#8b98a8}
+body.ghost{--accent:#c9d1d9;--bg:#0a0b0d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;transition:background .5s ease;overflow-x:hidden}
+a{color:var(--accent)}a:hover{color:#7fe6ef}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 24px}
+.bg-glow{position:absolute;top:-260px;left:50%;width:1100px;height:700px;margin-left:-550px;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 25%,transparent),transparent);pointer-events:none;animation:glow 4s ease-in-out infinite}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:48px 48px;pointer-events:none;height:100%}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(250%)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.cursor{animation:blink 1.1s steps(1) infinite}
+.reveal{opacity:0}.reveal.in{animation:rise .7s ease forwards}
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:600 16px Inter,sans-serif;padding:15px 24px;border-radius:12px;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease;min-height:44px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--accent),0 10px 40px -10px var(--accent)}
+.btn-primary{background:var(--accent);color:#07090d;border:0}.btn-primary:hover{color:#07090d}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line2)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:24px 0}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:22px;font-size:15px}
+nav a{color:var(--muted);text-decoration:none}nav a:hover{color:var(--text)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);font:700 22px 'Space Grotesk',sans-serif}
+.ghost-banner{display:none;position:relative;z-index:2;background:#c9d1d9;color:#07090d;text-align:center;padding:10px 16px;font:600 14px 'JetBrains Mono',monospace}
+body.ghost .ghost-banner{display:block}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:48px;padding:72px 0 96px}
+.hero>div{flex:1 1 440px;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#0e131acc;border-radius:999px;padding:6px 14px;font:13px 'JetBrains Mono',monospace;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+h1{font-size:clamp(44px,6vw,76px);line-height:1.02;letter-spacing:-1.5px;margin:24px 0 20px}
+.accent{color:var(--accent)}
+.lead{font-size:19px;line-height:1.6;color:var(--muted);margin:0 0 32px;max-width:540px}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.term{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 30px 80px -30px color-mix(in srgb,var(--accent) 35%,transparent);overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:var(--line2)}
+.term-scan{position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(transparent,#1ec8d80d,transparent);pointer-events:none;animation:scan 6s linear infinite}
+.term-body{padding:22px 22px 26px;font:14px/1.85 'JetBrains Mono',monospace;min-height:300px}
+.term-line{display:flex;justify-content:space-between;gap:16px;white-space:nowrap}
+.term-line span:first-child{overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+.term-line span:last-child{color:var(--accent)}
+.term-line.hi span:first-child{color:var(--text)}.term-line.acc span:first-child{color:var(--accent)}
+.linkbtn{margin-top:12px;background:none;border:0;color:var(--dim);font:13px 'JetBrains Mono',monospace;cursor:pointer;padding:12px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:120px}
+.stats div{background:var(--panel);padding:26px}.stats b{display:block;font:700 26px 'Space Grotesk',sans-serif}.stats span{color:var(--dim);font-size:14px;display:block;margin-top:6px}
+section{margin-bottom:120px}
+.kicker{font:14px 'JetBrains Mono',monospace;color:var(--accent);margin-bottom:12px}
+h2{font-size:clamp(32px,4vw,48px);letter-spacing:-1px;margin:0 0 12px}
+.sub{color:var(--muted);font-size:17px;line-height:1.6;margin:0 0 32px;max-width:720px}
+.shot{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);box-shadow:0 40px 100px -40px color-mix(in srgb,var(--accent) 40%,transparent)}
+.shot img{display:block;width:100%;height:auto}
+.shot-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.tab{cursor:pointer;min-height:44px;padding:11px 20px;border-radius:999px;font:600 15px Inter,sans-serif;background:var(--card);color:var(--muted);border:1px solid var(--line)}
+.tab[aria-selected=true]{background:var(--accent);color:#07090d;border-color:var(--accent)}
+.panel{display:flex;flex-wrap:wrap;gap:32px;border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:40px}
+.panel>*{flex:1 1 360px;min-width:0}
+.panel h3{font-size:34px;margin:10px 0 16px;letter-spacing:-.5px}.panel p{color:var(--muted);font-size:17px;line-height:1.65;margin:0}
+.points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.points li{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);font-size:15px;line-height:1.5}
+.points svg{flex:none;margin-top:2px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.key{cursor:pointer;min-height:64px;border-radius:12px;font:600 15px 'JetBrains Mono',monospace;padding:14px;background:var(--card);color:var(--text);border:1px solid var(--line2);border-bottom-width:4px;transition:border-color .2s,transform .1s}
+.key:hover{border-color:var(--accent)}.key:active{transform:translateY(2px)}
+.key[aria-pressed=true]{background:#0e1d22;color:var(--accent);border-color:var(--accent)}
+.keyout{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px 24px;font-size:18px}
+.req{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.req table{width:100%;min-width:620px;border-collapse:collapse}
+.req th{text-align:left;font:400 13px 'JetBrains Mono',monospace;color:var(--dim);padding:16px 24px}
+.req th:last-child{color:var(--accent)}
+.req td{padding:18px 24px;border-top:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--muted)}
+.req td:first-child{color:var(--text);font-weight:600;white-space:nowrap}.req td:last-child{color:var(--text)}
+.req td:first-child svg{vertical-align:-4px;margin-right:10px}
+.dl{border:1px solid var(--line);border-radius:24px;background:linear-gradient(160deg,var(--card),var(--bg));padding:56px 40px;display:flex;flex-wrap:wrap;gap:40px}
+.dl>*{flex:1 1 380px;min-width:0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.steps li{display:flex;gap:16px;align-items:flex-start;font-size:16px;line-height:1.5}
+.steps b{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;font:400 15px 'JetBrains Mono',monospace;color:var(--accent);margin-top:-6px}
+.faq{max-width:860px;display:flex;flex-direction:column;gap:10px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;font:600 17px Inter,sans-serif;padding:20px 22px;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font:20px 'JetBrains Mono',monospace;color:var(--accent)}
+.faq details[open] summary::after{content:'\2212'}
+.faq p{margin:0;padding:0 22px 22px;color:var(--muted);font-size:16px;line-height:1.65}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:32px 0 48px;color:var(--dim);font-size:14px}
+footer a{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1}}
+</style>
+</head>
+<body>
+<div class="ghost-banner" role="status">Ghost mode on: in Vantix, a session like this lives in RAM and is wiped when you log out.</div>
+<div style="position:relative;overflow:hidden">
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="wrap">
+
+<header>
+<a class="brand" href="#top" aria-label="Vantix home">
+<svg width="44" height="40" viewBox="0 0 140 128" aria-hidden="true"><rect x="2" y="2" width="136" height="124" rx="24" fill="#0e131a" stroke="#1b2430" stroke-width="3"/><polyline points="24,46 42,64 24,82" fill="none" stroke="#e6edf3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><polyline points="54,41 71,86 88,41" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect class="cursor" x="96" y="80" width="24" height="7" rx="2" fill="var(--accent)"/></svg>Vantix</a>
+<nav aria-label="Main">
+<a href="#features">Features</a><a href="#shortcuts">Shortcuts</a><a href="#requirements">Requirements</a><a href="#faq">FAQ</a><a href="https://github.com/udhaydevlab/vantix-os">GitHub</a>
+<a class="btn btn-primary" href="#download" style="padding:12px 20px;font-size:15px">Download</a>
+</nav>
+</header>
+
+<div class="hero" id="top">
+<div>
+<div class="pill"><span class="dot"></span>Vantix 1.0 · built on Ubuntu 24.04 LTS</div>
+<h1>The Linux that feels like <span class="accent">home</span><span class="accent cursor">_</span></h1>
+<p class="lead">Lightweight Linux underneath, the Windows habits you already have on top. Start menu on the Win key, snap windows, run .exe files, and carry your whole desktop on a USB drive.</p>
+<div class="row">
+<a class="btn btn-primary" href="#download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>Download the ISO</a>
+<button class="btn btn-ghost" id="ghostBtn" type="button" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-4.4 0-7 3.2-7 7.5V21l2.3-1.8L9.6 21l2.4-1.8 2.4 1.8 2.3-1.8L19 21V10.5C19 6.2 16.4 3 12 3z"/><circle cx="9.5" cy="10.5" r="1" fill="currentColor"/><circle cx="14.5" cy="10.5" r="1" fill="currentColor"/></svg><span>Try Ghost mode</span></button>
+</div>
+</div>
+<div>
+<div class="term">
+<div class="term-bar"><i></i><i></i><i></i><span class="mono" style="margin-left:10px;font-size:12px;color:var(--dim)">vantix — terminal</span></div>
+<div class="term-scan" aria-hidden="true"></div>
+<div class="term-body" id="term" role="log" aria-label="Vantix boot sequence"></div>
+</div>
+<button class="linkbtn" id="replay" type="button">↻ replay boot</button>
+</div>
+</div>
+
+<div class="stats reveal" aria-label="At a glance">
+<div><b>XFCE 4.18</b><span>Light desktop, Windows-style taskbar</span></div>
+<div><b>24.04 LTS</b><span>Ubuntu base, security updates</span></div>
+<div><b>Secure Boot</b><span>Boots with it switched on</span></div>
+<div><b>≈ 1.9 GB</b><span>One ISO: try it live, then install</span></div>
+</div>
+
+<section class="reveal" aria-label="Screenshots">
+<div class="kicker">// see it</div>
+<h2>A desktop you already know</h2>
+<p class="sub">Real screenshots from Vantix 1.0.</p>
+<div class="shot-tabs" role="tablist" aria-label="Screenshots">
+<button class="tab" role="tab" aria-selected="true" data-shot="desktop.png" data-alt="Vantix desktop with taskbar along the bottom">Desktop</button>
+<button class="tab" role="tab" aria-selected="false" data-shot="start-menu.png" data-alt="Vantix Start menu open with favourite apps and search">Start menu</button>
+<button class="tab" role="tab" aria-selected="false" data-shot="installer.png" data-alt="Vantix installer choosing where to install">Installer</button>
+</div>
+<div class="shot"><img id="shot" src="desktop.png" alt="Vantix desktop with taskbar along the bottom" loading="lazy"></div>
+</section>
+
+<section id="features" class="reveal">
+<div class="kicker">// what makes it different</div>
+<h2 style="margin-bottom:36px">Built for people switching from Windows</h2>
+<div class="shot-tabs" role="tablist" aria-label="Features" id="ftabs"></div>
+<div class="panel" role="tabpanel" id="fpanel">
+<div><div class="mono" id="fkick" style="font-size:13px;color:var(--dim)"></div><h3 id="ftitle"></h3><p id="fbody"></p></div>
+<ul class="points" id="fpoints"></ul>
+</div>
+</section>
+
+<section id="shortcuts" class="reveal">
+<div class="kicker">// muscle memory included</div>
+<h2>Your Windows shortcuts just work</h2>
+<p class="sub">Tap a key to see what it does.</p>
+<div class="keys" id="keys"></div>
+<div class="keyout" aria-live="polite"><span class="mono accent" id="kcombo"></span><span style="color:var(--line2)">→</span><span id="kdoes"></span></div>
+</section>
+
+<section id="requirements" class="reveal">
+<div class="kicker">// will it run on my pc?</div>
+<h2>System requirements</h2>
+<p class="sub">Vantix runs on most PCs and laptops from the last ten years. Not sure? Boot it from the USB stick and try it first.</p>
+<div class="req"><table>
+<thead><tr><th scope="col">Part</th><th scope="col">Minimum</th><th scope="col">Recommended</th></tr></thead>
+<tbody>
+<tr><td><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Processor</td><td>64-bit Intel or AMD, 2 cores</td><td>4 cores or more</td></tr>
+<tr><td><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11v2M10 11v2M14 11v2M18 11v2"/></svg>Memory (RAM)</td><td>2 GB</td><td>4 GB, or 8 GB for heavy Ghost sessions</td></tr>
+<tr><td><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Storage</td><td>20 GB free</td><td>40 GB or more on an SSD (internal or USB)</td></tr>
+<tr><td><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Display</td><td>1024 × 768</td><td>1920 × 1080</td></tr>
+<tr><td><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z"/></svg>Firmware</td><td>UEFI or legacy BIOS</td><td>UEFI, Secure Boot on or off</td></tr>
+<tr><td><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 2h6v5H9zM7 7h10v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/></svg>To install</td><td>4 GB USB stick</td><td>8 GB USB 3 stick, internet for updates</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="download" class="dl reveal">
+<div>
+<h2 style="margin-bottom:16px">Try it without changing anything</h2>
+<p class="sub" style="margin-bottom:28px">Boot Vantix from a USB stick and look around. Nothing on your computer changes until you click Install. Every ISO is built in public by GitHub Actions from the source code.</p>
+<a class="btn btn-primary" href="https://github.com/udhaydevlab/vantix-os/releases/latest" style="font-size:17px;padding:16px 26px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>Get Vantix 1.0 (64-bit)</a>
+</div>
+<ol class="steps">
+<li><b>1</b><span>Download the ISO from the latest release.</span></li>
+<li><b>2</b><span>Write it to a USB stick with Rufus or balenaEtcher.</span></li>
+<li><b>3</b><span>Restart and open the boot menu (F9 on HP, often F12 or Esc).</span></li>
+<li><b>4</b><span>Pick “Try Vantix”, then “Install Vantix” when you're ready, even onto an external SSD.</span></li>
+</ol>
+</section>
+
+<section id="faq" class="reveal">
+<h2 style="margin-bottom:28px">Questions</h2>
+<div class="faq">
+<details><summary>Can I keep Windows?</summary><p>Yes. Try Vantix live from the USB stick without installing anything, or install it on a separate drive such as an external SSD and pick it from the boot menu when you want it.</p></details>
+<details><summary>Is it safe to sign in to my accounts?</summary><p>The full source and build scripts are public on GitHub, and every ISO is built there by GitHub Actions, so anyone can check what goes into it.</p></details>
+<details><summary>Will my Windows programs run?</summary><p>Many do through Wine, including simple tools, older games and many installers. Games with anti-cheat and the newest versions of Office or Adobe apps usually do not.</p></details>
+<details><summary>Does it work with Secure Boot on?</summary><p>Yes. Vantix boots through Microsoft-signed shim and a signed kernel, so you can leave Secure Boot switched on.</p></details>
+</div>
+</section>
+
+<footer>
+<span class="mono">&gt; V_ &nbsp;Vantix 1.0 · by Udhayakumar</span>
+<a href="https://github.com/udhaydevlab/vantix-os">Source on GitHub</a>
+</footer>
+
+</div>
+</div>
+<script>
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Boot terminal
+  var boot = [
+    ['> booting vantix 1.0', '', 'hi'], ['  secure boot', 'ok'], ['  wi-fi · sound · bluetooth', 'ok'],
+    ['  drivers for this pc', 'ok'], ['  new computer? ask before trusting', 'ok'],
+    ['  ghost session (ram only)', 'ready'], ['  desktop · taskbar · start menu', 'ok'], ['> welcome to vantix', '', 'acc']
+  ];
+  var term = document.getElementById('term'), timer;
+  function line(l) {
+    var d = document.createElement('div'); d.className = 'term-line' + (l[2] ? ' ' + l[2] : '');
+    var a = document.createElement('span'); a.textContent = l[0];
+    var b = document.createElement('span'); b.textContent = l[1] ? '[ ' + l[1] + ' ]' : '';
+    d.appendChild(a); d.appendChild(b); return d;
+  }
+  function prompt() { var p = document.createElement('div'); p.className = 'accent'; p.innerHTML = '&gt; <span class="cursor">█</span>'; return p; }
+  function run() {
+    clearInterval(timer); term.textContent = ''; var i = 0;
+    if (reduce) { boot.forEach(function (l) { term.appendChild(line(l)); }); term.appendChild(prompt()); return; }
+    var p = prompt(); term.appendChild(p);
+    timer = setInterval(function () {
+      if (i >= boot.length) { clearInterval(timer); return; }
+      term.insertBefore(line(boot[i++]), p);
+    }, 520);
+  }
+  document.getElementById('replay').onclick = run; run();
+
+  // Ghost mode
+  var gb = document.getElementById('ghostBtn');
+  gb.onclick = function () {
+    var on = document.body.classList.toggle('ghost');
+    gb.setAttribute('aria-pressed', on); gb.querySelector('span').textContent = on ? 'Leave Ghost mode' : 'Try Ghost mode';
+  };
+
+  // Screenshot tabs
+  var shot = document.getElementById('shot');
+  document.querySelectorAll('[data-shot]').forEach(function (t) {
+    t.onclick = function () {
+      document.querySelectorAll('[data-shot]').forEach(function (x) { x.setAttribute('aria-selected', x === t); });
+      shot.src = t.dataset.shot; shot.alt = t.dataset.alt;
+    };
+  });
+
+  // Feature tabs
+  var F = [
+    { label: 'Ghost session', kicker: 'privacy', title: 'Ghost session',
+      body: 'Pick Ghost on the login screen for a full desktop that lives only in RAM. Log out or switch off, and every file, login, history entry and Wi-Fi network from that session is gone.',
+      points: ['No password needed, no trace left on the drive', 'Uses your keyboard, touchpad, theme and wallpaper settings, never your files', 'Cannot open the computer’s internal drives', 'No admin rights, so nobody can install software through it'] },
+    { label: 'Carry-anywhere', kicker: 'portable', title: 'Your PC in your pocket',
+      body: 'Install Vantix on an external SSD and boot it on any computer. Linux picks the right drivers at every start, and Vantix knows which computers are yours.',
+      points: ['Asks once on a new computer: trust it, use it once, or switch to Ghost', 'Trusted computers are listed in one place and can be forgotten', 'Boots from the boot menu without touching the computer’s own system', 'Your desktop, apps and files go wherever the drive goes'] },
+    { label: 'Feels like Windows', kicker: 'familiar', title: 'Nothing new to learn',
+      body: 'A bottom taskbar, a Start menu on the Win key, and the shortcuts you already use. Windows of the same app group together, and pinned apps bring back the window you already have open.',
+      points: ['Snap windows with Win + arrow keys', 'Clipboard history on Win + V, screenshots on Win + Shift + S', 'Dark and light mode in one click, plus Night Light', 'Tap to click and calm, Windows-style touchpad scrolling'] },
+    { label: 'Runs your stuff', kicker: 'compatible', title: 'Apps, .exe files and printers',
+      body: 'Firefox, an App Store with thousands of apps, and Wine for Windows programs. Fonts that match Office documents come preinstalled, so files look the way they should.',
+      points: ['Double-click many .exe programs to run them', 'App Store powered by Flathub: VLC, Spotify, LibreOffice and more', 'Printers, scanners and Bluetooth set up out of the box', 'Reads and writes your Windows (NTFS) drives'] }
+  ];
+  var tick = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1ec8d8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var ftabs = document.getElementById('ftabs');
+  function showF(i) {
+    var f = F[i];
+    Array.prototype.forEach.call(ftabs.children, function (b, j) { b.setAttribute('aria-selected', i === j); });
+    document.getElementById('fkick').textContent = f.kicker;
+    document.getElementById('ftitle').textContent = f.title;
+    document.getElementById('fbody').textContent = f.body;
+    var ul = document.getElementById('fpoints'); ul.textContent = '';
+    f.points.forEach(function (p) { var li = document.createElement('li'); li.innerHTML = tick; var s = document.createElement('span'); s.textContent = p; li.appendChild(s); ul.appendChild(li); });
+  }
+  F.forEach(function (f, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab'); b.textContent = f.label;
+    b.onclick = function () { showF(i); }; ftabs.appendChild(b);
+  });
+  showF(0);
+
+  // Shortcut keys
+  var K = [['Win', 'Opens the Start menu'], ['Win + E', 'Opens Files'], ['Win + D', 'Shows the desktop'], ['Win + L', 'Locks the screen'],
+    ['Win + V', 'Clipboard history'], ['Win + Shift + S', 'Screenshot of an area'], ['Win + ← / →', 'Snaps a window to half the screen'], ['Alt + Tab', 'Switches between windows']];
+  var keys = document.getElementById('keys');
+  function showK(i) {
+    Array.prototype.forEach.call(keys.children, function (b, j) { b.setAttribute('aria-pressed', i === j); });
+    document.getElementById('kcombo').textContent = K[i][0]; document.getElementById('kdoes').textContent = K[i][1];
+  }
+  K.forEach(function (k, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'key'; b.textContent = k[0];
+    b.onclick = function () { showK(i); }; keys.appendChild(b);
+  });
+  showK(0);
+
+  // Reveal on scroll
+  var els = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  els.forEach(function (e) { io.observe(e); });
+})();
+</script>
+</body>
+</html>

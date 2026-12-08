@@ -3,7 +3,7 @@ name: Build ISO
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "**.png"]
+    paths-ignore: ["**.md", "**.png", "docs/**"]
   workflow_dispatch:
 
 permissions:
