@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/udhaydevlab/vantix-os/releases/latest"><b>⬇ Download the latest ISO</b></a>
+  <a href="https://github.com/udhaydevlab/vantix-os/releases/latest"><b>⬇ Download the latest ISO</b></a> &nbsp;·&nbsp; <a href="https://vantix.udhaylabs.dev"><b>🌐 vantix.udhaylabs.dev</b></a>
 </p>
 
 <p align="center">
