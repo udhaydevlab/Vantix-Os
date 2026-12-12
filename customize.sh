@@ -136,7 +136,10 @@ update-desktop-database -q /usr/share/applications 2>/dev/null || true
 systemctl enable bluetooth cups zramswap 2>/dev/null || true
 
 # ---- Ghost session (RAM-only account wiped at logout) + Carry-anywhere (new-computer check)
-/usr/libexec/vantix/setup-extras
+# The Ghost account is created on the first boot of an INSTALLED system, never in the ISO:
+# any account with UID 1000+ in the ISO makes live-config skip creating the live user,
+# so the live session would stop at a login screen.
+systemctl enable vantix-ghost-setup.service vantix-machine-check.service
 
 # ---- Flatpak / Flathub repository (for Software Center)
 if command -v flatpak >/dev/null; then

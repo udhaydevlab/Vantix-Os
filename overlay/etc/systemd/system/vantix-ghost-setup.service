@@ -1,0 +1,16 @@
+[Unit]
+Description=Vantix: create the Ghost account (installed systems only)
+# Not in the live ISO: an extra account there stops the live user from being created
+ConditionPathExists=/etc/vantix-installed
+ConditionPathExists=!/var/lib/vantix/ghost-ready
+After=local-fs.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vantix/setup-extras
+ExecStartPost=/bin/sh -c 'mkdir -p /var/lib/vantix && touch /var/lib/vantix/ghost-ready'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
