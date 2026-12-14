@@ -23,9 +23,11 @@ if [ -f "$D/$ID" ]; then STATE=trusted; else STATE=new; fi
 
 # Is Vantix itself running from a USB/external drive?
 PORTABLE=0
-ROOTDEV=$(findmnt -no SOURCE / 2>/dev/null)
-DISK=$(lsblk -no PKNAME "$ROOTDEV" 2>/dev/null | head -1)
-[ -n "$DISK" ] && [ "$(lsblk -dno TRAN "/dev/$DISK" 2>/dev/null)" = usb ] && PORTABLE=1
+# -v drops a btrfs subvolume suffix ("/dev/sda2[/@]"); lsblk -s walks down through
+# encryption (LUKS) and LVM to the physical disk, whose TRAN is "usb" for USB drives.
+ROOTDEV=$(findmnt -nvo SOURCE / 2>/dev/null)
+TRAN=$(lsblk -nsro TYPE,TRAN "$ROOTDEV" 2>/dev/null | awk '$1=="disk"{print $2; exit}')
+[ "$TRAN" = usb ] && PORTABLE=1
 
 printf "MACHINE_ID=%s\nMACHINE_NAME='%s'\nMACHINE_STATE=%s\nPORTABLE=%s\n" \
   "$ID" "$NAME" "$STATE" "$PORTABLE" > /run/vantix/machine.env
