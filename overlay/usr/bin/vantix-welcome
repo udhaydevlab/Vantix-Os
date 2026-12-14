@@ -13,7 +13,6 @@ while [ $i -lt 60 ] && ! { pgrep -x xfce4-panel >/dev/null && pgrep -x xfdesktop
 done
 sleep 5
 
-. /etc/os-release
 # Follow Vantix dark/light mode in these GTK4 pop-ups
 if [ "$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null)" = "Vantix" ]; then
   export ADW_DEBUG_COLOR_SCHEME=prefer-light

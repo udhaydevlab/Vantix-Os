@@ -5,7 +5,8 @@ set -euo pipefail
 SHARE=/usr/share/vantix
 
 # ---- Locale
-sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen 2>/dev/null || echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen
+sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen 2>/dev/null || true
+grep -q '^en_US.UTF-8' /etc/locale.gen 2>/dev/null || echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen
 locale-gen >/dev/null
 echo 'LANG=en_US.UTF-8' > /etc/default/locale
 

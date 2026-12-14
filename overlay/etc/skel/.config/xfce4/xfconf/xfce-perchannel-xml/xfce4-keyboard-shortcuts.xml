@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Vantix: XFCE default shortcuts plus Windows-style ones (tap Win = Start menu via xcape + Ctrl+Esc, Win+E/R/D/L/V/I, Win+Shift+S, Win+arrows) -->
+<!-- Vantix: XFCE default shortcuts plus Windows-style ones (tap Win = Start menu via xcape + Ctrl+Esc, Win+E/R/D/L/V/I, Win+Shift+S, Win+arrows).
+     xfwm4 keeps only ONE key per window action: if two keys share an action, only one of them works,
+     so each action in the xfwm4 "custom" list below appears once. -->
 <channel name="xfce4-keyboard-shortcuts" version="1.0">
   <property name="commands" type="empty">
     <property name="default" type="empty">
@@ -54,7 +56,6 @@
       <property name="&lt;Alt&gt;&lt;Super&gt;s" type="string" value="orca" />
       <property name="&lt;Super&gt;e" type="string" value="thunar" />
       <property name="&lt;Super&gt;r" type="string" value="xfce4-appfinder --collapsed" />
-      <property name="&lt;Super&gt;d" type="string" value="xfdesktop --windowlist" />
       <property name="&lt;Super&gt;l" type="string" value="xflock4" />
       <property name="&lt;Super&gt;v" type="string" value="xfce4-popup-clipman" />
       <property name="&lt;Super&gt;&lt;Shift&gt;s" type="string" value="xfce4-screenshooter -r -c" />
@@ -146,8 +147,6 @@
       <property name="&lt;Alt&gt;F6" type="string" value="stick_window_key" />
       <property name="&lt;Alt&gt;F7" type="string" value="move_window_key" />
       <property name="&lt;Alt&gt;F8" type="string" value="resize_window_key" />
-      <property name="&lt;Alt&gt;F9" type="string" value="hide_window_key" />
-      <property name="&lt;Alt&gt;F10" type="string" value="maximize_window_key" />
       <property name="&lt;Alt&gt;F11" type="string" value="fullscreen_key" />
       <property name="&lt;Alt&gt;F12" type="string" value="above_key" />
       <property name="&lt;Primary&gt;&lt;Shift&gt;&lt;Alt&gt;Left" type="string" value="move_window_left_key" />
@@ -167,7 +166,7 @@
       <property name="&lt;Alt&gt;space" type="string" value="popup_menu_key" />
       <property name="&lt;Shift&gt;&lt;Alt&gt;Page_Up" type="string" value="raise_window_key" />
       <property name="&lt;Primary&gt;&lt;Alt&gt;Right" type="string" value="right_workspace_key" />
-      <property name="&lt;Primary&gt;&lt;Alt&gt;d" type="string" value="show_desktop_key" />
+      <property name="&lt;Super&gt;d" type="string" value="show_desktop_key" />
       <property name="&lt;Primary&gt;&lt;Alt&gt;Up" type="string" value="up_workspace_key" />
       <property name="&lt;Super&gt;Tab" type="string" value="switch_window_key" />
       <property name="&lt;Primary&gt;F1" type="string" value="workspace_1_key" />
@@ -182,8 +181,6 @@
       <property name="&lt;Primary&gt;F10" type="string" value="workspace_10_key" />
       <property name="&lt;Primary&gt;F11" type="string" value="workspace_11_key" />
       <property name="&lt;Primary&gt;F12" type="string" value="workspace_12_key" />
-      <property name="&lt;Super&gt;KP_Left" type="string" value="tile_left_key" />
-      <property name="&lt;Super&gt;KP_Right" type="string" value="tile_right_key" />
       <property name="&lt;Super&gt;KP_Down" type="string" value="tile_down_key" />
       <property name="&lt;Super&gt;KP_Up" type="string" value="tile_up_key" />
       <property name="&lt;Super&gt;KP_Page_Up" type="string" value="tile_up_right_key" />

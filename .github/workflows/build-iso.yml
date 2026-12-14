@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Free up disk space
         run: |
@@ -27,6 +27,17 @@ jobs:
           sudo ./build.sh
           sudo chown -R "$USER" out
           cd out && sha256sum *.iso > SHA256SUMS && cat SHA256SUMS
+
+      - name: Check the ISO fits in a GitHub release
+        run: |
+          # GitHub refuses release files of 2 GiB or more; fail here with a clear message
+          SIZE=$(stat -c %s out/*.iso)
+          LIMIT=$((2 * 1024 * 1024 * 1024))
+          echo "ISO size: $SIZE bytes (limit $LIMIT)"
+          if [ "$SIZE" -ge "$LIMIT" ]; then
+            echo "::error::The ISO is too big for a GitHub release (2 GiB max). Remove some packages from packages.list."
+            exit 1
+          fi
 
       - name: Publish as a GitHub release
         env:
