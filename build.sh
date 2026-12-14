@@ -25,6 +25,7 @@ log() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 
 log "Installing build tools on this machine"
 export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
 apt-get install -y -qq debootstrap xorriso squashfs-tools grub-pc-bin \
   grub-efi-amd64-bin grub-common mtools dosfstools curl >/dev/null
 
@@ -128,12 +129,19 @@ set color_normal=light-gray/black
 
 # Already installed? Then start the installed system by default (like Windows Setup's
 # "press any key to boot from CD"), so a forgotten ISO doesn't boot the live session again.
-if [ "\${grub_platform}" = "pc" ]; then insmod part_gpt; insmod part_msdos; insmod ext2; fi
+if [ "\${grub_platform}" = "pc" ]; then insmod part_gpt; insmod part_msdos; insmod ext2; insmod btrfs; fi
 if search --no-floppy --file --set=installed /etc/${OS_ID}-installed; then
   set timeout=8
   menuentry "Start $OS_NAME (installed on this computer)" {
     set root=\$installed
     configfile /boot/grub/grub.cfg
+  }
+elif search --no-floppy --file --set=installed /@/etc/${OS_ID}-installed; then
+  # btrfs installs keep the system in the "@" subvolume
+  set timeout=8
+  menuentry "Start $OS_NAME (installed on this computer)" {
+    set root=\$installed
+    configfile /@/boot/grub/grub.cfg
   }
 fi
 
@@ -162,7 +170,7 @@ EOF
 cp /usr/lib/grub/i386-pc/*.mod /usr/lib/grub/i386-pc/*.lst "$ISO_DIR/boot/grub/i386-pc/"
 grub-mkimage -O i386-pc-eltorito -p /boot/grub -o "$ISO_DIR/boot/grub/i386-pc/eltorito.img" \
   biosdisk iso9660 part_msdos part_gpt normal search search_fs_file configfile linux echo test \
-  all_video gfxterm chain ext2 part_gpt part_msdos
+  all_video gfxterm chain ext2
 
 # UEFI: Microsoft-signed shim -> Canonical-signed GRUB -> Canonical-signed kernel (Secure Boot safe)
 cp "$CHROOT/usr/lib/shim/shimx64.efi.signed.latest" "$ISO_DIR/EFI/boot/bootx64.efi"
